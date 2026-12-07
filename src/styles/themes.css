@@ -1,4 +1,9 @@
 @font-face {
+  font-family: swissra-condensed;
+  src: url(../fonts/swissra-condensed.otf);
+}
+
+@font-face {
   font-family: ibm-plex;
   src: url(../fonts/IBMPlexSansArabic-SemiBold.ttf);
 }

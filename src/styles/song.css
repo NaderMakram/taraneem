@@ -263,3 +263,76 @@ span.author{
     justify-content: center;
     padding-top: 0;
 }
+
+/* Custom themes use the same percentage content area as the theme preview. */
+body[data-custom-theme="true"] {
+  position: relative;
+  box-sizing: border-box;
+  height: 100vh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body[data-custom-theme="true"] #content {
+  position: absolute;
+  inset: var(--slide-padding-top, 5%) var(--slide-padding-right, 6%)
+    var(--slide-padding-bottom, 5%) var(--slide-padding-left, 6%);
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-custom-theme="true"] .song-container,
+body[data-custom-theme="true"] .bible-container {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+body[data-custom-theme="true"] .song-body {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 0.5em;
+}
+
+body[data-custom-theme="true"] .bible-container {
+  display: grid;
+  grid-template-rows: var(--bible-reference-height, 13%) minmax(0, 1fr);
+}
+
+body[data-custom-theme="true"] .bible-head {
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  align-items: center;
+  overflow: hidden;
+  gap: 1em;
+}
+
+body[data-custom-theme="true"] .bible-body {
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.5em;
+  overflow: hidden;
+}
+
+body[data-custom-theme="true"] .bible-body .verseNumber {
+  font-size: 0.48em;
+  transform: translate(0.5em, -0.08em);
+}
+
+body[data-custom-theme="true"] .bible-body > div div {
+  font-size: inherit;
+}
+
+body[data-custom-theme="true"] .bible-body > div {
+  line-height: 1.5em !important;
+}
+
+body[data-custom-theme="true"] .song-body .verseNumber,
+body[data-custom-theme="true"] .song-body .chorusSymbol {
+  transform: none;
+}

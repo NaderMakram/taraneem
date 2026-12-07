@@ -1,0 +1,44 @@
+.bible-reference-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  direction: rtl;
+  gap: 0.25em;
+  white-space: nowrap;
+}
+
+.bible-reference-verse-slot {
+  display: inline-grid;
+  direction: rtl;
+  font-variant-numeric: tabular-nums;
+}
+
+.bible-reference-verse-slot > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+
+.bible-reference-verse-reserve {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bible-reference-separator[hidden],
+.bible-reference-verse-slot[hidden] {
+  display: none;
+}
+
+body[data-custom-theme="true"][data-bible-reference-font] .bible-head,
+body[data-custom-theme="true"][data-bible-reference-font] .bible-head * {
+  font-family: var(--bible-reference-font) !important;
+}
+
+body[data-custom-theme="true"][data-bible-verse-number-position="reference"] .bible-body .verseNumber,
+body[data-custom-theme="true"][data-bible-verse-number-position="reference"] .bible-body .verse-number-center,
+.theme-preview-stage[data-bible-verse-number-position="reference"] .theme-preview-verse-number {
+  display: none !important;
+}
+
+.theme-preview-card[data-preview-type="bible"] .theme-preview-reference {
+  font-family: var(--bible-reference-font);
+}

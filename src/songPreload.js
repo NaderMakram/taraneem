@@ -1,8 +1,11 @@
 const { ipcRenderer } = require("electron");
+const { getThemeLayoutVariables } = require("./themeLayout");
+const { normalizeBibleReference, updateBibleReference } = require("./bibleReference");
 
 ipcRenderer.on("update-font-size", (event, message) => {
   console.log(parseInt(message));
   document.querySelector("body").style.fontSize = `${parseInt(message)}vw`;
+  window.requestAnimationFrame(fitCustomSlideText);
 });
 
 const BUILT_IN_THEME_IDS = new Set([
@@ -33,6 +36,12 @@ const CUSTOM_THEME_VARIABLES = [
   "--custom-theme-text-color",
   "--custom-theme-accent-color",
   "--custom-theme-text-shadow",
+  "--slide-padding-top",
+  "--slide-padding-right",
+  "--slide-padding-bottom",
+  "--slide-padding-left",
+  "--bible-reference-height",
+  "--bible-reference-font",
 ];
 const LEGACY_SHADOW_VALUES = new Set(["none", "light", "dark"]);
 const SHADOW_DIRECTIONS = new Set([
@@ -53,6 +62,7 @@ const FONT_IDS = new Set([
   "traditional-arabic",
   "din-next",
   "adobe-arabic",
+  "swissra-condensed",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);
@@ -66,6 +76,7 @@ const DEFAULT_PRESENTATION = {
   },
 };
 let pendingThemePayload = null;
+let bibleReferencePreferences = normalizeBibleReference(undefined, FONT_IDS);
 
 function ensureCustomThemeStyles() {
   if (document.getElementById(CUSTOM_THEME_STYLE_ID)) return;
@@ -100,6 +111,8 @@ function ensureCustomThemeStyles() {
 function resetCustomThemeStyles() {
   document.body.removeAttribute("data-custom-theme");
   document.body.removeAttribute("data-custom-theme-id");
+  document.body.removeAttribute("data-bible-reference-font");
+  document.body.removeAttribute("data-bible-verse-number-position");
   for (const property of CUSTOM_THEME_PROPERTIES) {
     document.body.style.removeProperty(property);
   }
@@ -288,6 +301,14 @@ function applyThemePayload(payload) {
   document.body.setAttribute("data-theme", "custom");
   document.body.setAttribute("data-custom-theme", "true");
   document.body.setAttribute("data-custom-theme-id", payload.id);
+  bibleReferencePreferences = normalizeBibleReference(payload.bibleReference, FONT_IDS);
+  const referenceFont = bibleReferencePreferences.font || document.body.dataset.bibleFont;
+  document.body.dataset.bibleReferenceFont = referenceFont;
+  document.body.dataset.bibleVerseNumberPosition = bibleReferencePreferences.verseNumberPosition;
+  document.documentElement.style.setProperty("--bible-reference-font", `"${referenceFont}"`);
+  for (const [property, value] of Object.entries(getThemeLayoutVariables(payload.layout))) {
+    document.documentElement.style.setProperty(property, value);
+  }
   document.documentElement.style.setProperty(
     "--custom-theme-background-color",
     backgroundColor
@@ -315,6 +336,8 @@ function setPresentationTheme(payload) {
   if (!document.body) return;
   applyThemePayload(pendingThemePayload);
   pendingThemePayload = null;
+  updateSlideBibleReference();
+  window.requestAnimationFrame(fitCustomSlideText);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -338,6 +361,7 @@ const BIBLE_FONT_SIZES = {
   "traditional-arabic": 8,
   "din-next": 6,
   "adobe-arabic": 9.5,
+  "swissra-condensed": 6,
   "MyCalibri": 7.3,
   "MyTimesNewRoman": 7.3,
 };
@@ -364,6 +388,8 @@ ipcRenderer.on("update-song-window", (event, content, isBible) => {
     // update slide
     const contentElement = document.getElementById("content");
     contentElement.innerHTML = content;
+    contentElement.classList.add("show");
+    updateSlideBibleReference();
     // adjust slide if needed
     adjustFontSizeToFit();
   } else {
@@ -390,7 +416,11 @@ function fadeContent(content) {
 function adjustFontSizeToFit() {
   let container = document.querySelector(".bible-body");
   let text = document.querySelector(".bible-body div");
-  let html = document.querySelector("html");
+  if (!container || !text) return;
+  if (document.body.dataset.customTheme === "true") {
+    fitCustomSlideText();
+    return;
+  }
   let fontSize = parseFloat(window.getComputedStyle(text).fontSize); // Get the computed font size in vw
 
   // Reduce font size until text fits within container
@@ -425,3 +455,63 @@ function adjustFontSizeToFit() {
     console.timeEnd("OptimizedFontSizeCalculation"); // End measuring time for the optimized font size calculation and print the result
   }
 }
+
+// Custom padding and split settings can leave much less room than the old layout.
+// Fit against the allocated text region, including horizontal overflow.
+function fitTextToRegion(text, region, maximum) {
+  const style = window.getComputedStyle(region);
+  const availableWidth = region.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const availableHeight = region.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  const fits = () => text.scrollWidth <= availableWidth + 1 &&
+    text.scrollHeight <= availableHeight + 1;
+  text.style.fontSize = `${maximum}px`;
+  if (fits()) return;
+  let minimum = 1;
+  let upper = maximum;
+  while (upper - minimum > 0.25) {
+    const middle = (minimum + upper) / 2;
+    text.style.fontSize = `${middle}px`;
+    if (fits()) minimum = middle;
+    else upper = middle;
+  }
+  text.style.fontSize = `${minimum}px`;
+}
+
+function fitCustomSlideText() {
+  if (document.body.dataset.customTheme !== "true") return;
+  const bibleBody = document.querySelector(".bible-body");
+  const bibleText = bibleBody?.querySelector(":scope > div");
+  if (bibleText) {
+    fitTextToRegion(bibleText, bibleBody, window.innerWidth * getBibleMaxFontSize() / 100);
+  }
+  const reference = document.querySelector(".bible-head");
+  if (reference) {
+    // The heading's own scroll dimensions include both language labels.
+    fitTextToRegion(reference, reference, window.innerWidth * 0.038);
+  }
+  const song = document.querySelector(".song-body");
+  if (song) {
+    const fontScale = document.body.dataset.songFont === "swissra-condensed" ? 0.85 : 1;
+    fitTextToRegion(song, document.querySelector(".song-container"),
+      parseFloat(window.getComputedStyle(document.body).fontSize) * fontScale);
+  }
+}
+
+function updateSlideBibleReference() {
+  const reference = document.querySelector(".bible-head");
+  if (!reference) return;
+  const container = document.querySelector(".bible-container");
+  const verseNumber = container?.getAttribute("data-verse-number") ??
+    document.querySelector(".bible-body .verseNumber, .bible-body .verse-number-center")?.textContent;
+  const includeVerseNumber = document.body.dataset.customTheme === "true" &&
+    bibleReferencePreferences.verseNumberPosition === "reference";
+  updateBibleReference(reference, verseNumber, includeVerseNumber);
+}
+
+window.addEventListener("resize", () => window.requestAnimationFrame(fitCustomSlideText));
+document.addEventListener("DOMContentLoaded", () => {
+  new MutationObserver(() => window.requestAnimationFrame(fitCustomSlideText))
+    .observe(document.getElementById("content"), { childList: true });
+  document.fonts.ready.then(fitCustomSlideText);
+  document.fonts.addEventListener("loadingdone", fitCustomSlideText);
+});

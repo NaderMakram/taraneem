@@ -2,6 +2,8 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
+const { normalizeThemeLayout } = require("./themeLayout");
+const { normalizeBibleReference } = require("./bibleReference");
 
 const SCHEMA_VERSION = 1;
 const MAX_THEME_NAME_LENGTH = 40;
@@ -26,6 +28,7 @@ const FONT_IDS = new Set([
   "traditional-arabic",
   "din-next",
   "adobe-arabic",
+  "swissra-condensed",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);
@@ -329,6 +332,8 @@ function sanitizeStoredTheme(theme) {
     textColor,
     accentColor,
     shadow,
+    layout: normalizeThemeLayout(theme.layout),
+    bibleReference: normalizeBibleReference(theme.bibleReference, FONT_IDS),
     fonts: {
       bible: bibleFont,
       song: songFont,
@@ -626,6 +631,8 @@ function createThemeStore(userDataPath) {
       textColor: theme.textColor,
       accentColor: theme.accentColor,
       shadow: { ...theme.shadow },
+      layout: normalizeThemeLayout(theme.layout),
+      bibleReference: normalizeBibleReference(theme.bibleReference, FONT_IDS),
       fonts: { ...theme.fonts },
       alignment: {
         song: { ...theme.alignment.song },
@@ -676,6 +683,10 @@ function createThemeStore(userDataPath) {
 
     const shadow = normalizeShadowConfiguration(input.shadow, null);
     if (!shadow) throw new Error("اختيار الظل غير صالح");
+    const layout = normalizeThemeLayout(input.layout, null);
+    if (!layout) throw new Error("نسب الهوامش أو تقسيم ارتفاع الآية غير صالحة");
+    const bibleReference = normalizeBibleReference(input.bibleReference, FONT_IDS, true);
+    if (!bibleReference) throw new Error("إعدادات شاهد آية الكتاب المقدس غير صالحة");
 
     const bibleFont = FONT_IDS.has(input.fonts?.bible)
       ? input.fonts.bible
@@ -715,6 +726,8 @@ function createThemeStore(userDataPath) {
       textColor,
       accentColor,
       shadow,
+      layout,
+      bibleReference,
       bibleFont,
       songFont,
       songVerticalAlignment,
@@ -788,6 +801,8 @@ function createThemeStore(userDataPath) {
       textColor: values.textColor,
       accentColor: values.accentColor,
       shadow: { ...values.shadow },
+      layout: normalizeThemeLayout(values.layout),
+      bibleReference: { ...values.bibleReference },
       fonts: {
         bible: values.bibleFont,
         song: values.songFont,

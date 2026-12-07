@@ -54,7 +54,9 @@ export function newSlide(html) {
       document.querySelector(".song-title").outerHTML +
       document.querySelector(".chapter-title-en").outerHTML;
     // console.log(chapter_title);
-    let combined_html = `<div class="container bible-container">
+    const verseNumber = document.querySelector(".bible-verse.slide.active")?.dataset.verseNumber || "";
+    const safeVerseNumber = /^\d{1,3}$/.test(verseNumber) ? verseNumber : "";
+    let combined_html = `<div class="container bible-container" data-verse-number="${safeVerseNumber}">
       <div class="head bible-head">
       ${html.length > 53 ? chapter_title : ""}
       </div>

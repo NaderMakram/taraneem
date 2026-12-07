@@ -1,3 +1,9 @@
+import "../themeLayout.js";
+import "../bibleReference.js";
+
+const { normalizeThemeLayout, getThemeLayoutVariables } = globalThis.TaraneemThemeLayout;
+const { normalizeBibleReference, updateBibleReference } = globalThis.TaraneemBibleReference;
+
 const BUILT_IN_THEMES = [
   {
     id: "dark",
@@ -80,6 +86,7 @@ const VALID_FONTS = new Set([
   "traditional-arabic",
   "din-next",
   "adobe-arabic",
+  "swissra-condensed",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);
@@ -127,6 +134,8 @@ function cloneTheme(theme) {
       NEW_THEME_DEFAULTS.accentColor
     ),
     shadow: normalizeShadow(theme?.shadow),
+    layout: normalizeThemeLayout(theme?.layout),
+    bibleReference: normalizeBibleReference(theme?.bibleReference, VALID_FONTS),
     fonts: {
       bible: VALID_FONTS.has(theme?.fonts?.bible)
         ? theme.fonts.bible
@@ -323,6 +332,11 @@ function cacheElements(themeSelect) {
     modeLabel: document.getElementById("theme-editor-mode-label"),
     editorHeading: document.getElementById("theme-editor-heading"),
     previewStage: document.getElementById("theme-preview-stage"),
+    advanced: document.getElementById("theme-advanced-options"),
+    padding: Object.fromEntries(["top", "right", "bottom", "left"].map(
+      (side) => [side, document.getElementById(`theme-padding-${side}`)]
+    )),
+    bibleReferenceHeight: document.getElementById("theme-bible-reference-height"),
     backgroundColorPanel: document.getElementById(
       "theme-color-background-panel"
     ),
@@ -345,6 +359,8 @@ function cacheElements(themeSelect) {
     shadowBlurValue: document.getElementById("theme-shadow-blur-value"),
     songFont: document.getElementById("theme-song-font"),
     bibleFont: document.getElementById("theme-bible-font"),
+    bibleReferenceFont: document.getElementById("theme-bible-reference-font"),
+    bibleReferenceVerseNumber: document.getElementById("theme-bible-reference-verse-number"),
     songVerticalAlignment: document.getElementById(
       "theme-song-vertical-alignment"
     ),
@@ -425,6 +441,7 @@ function bindEvents() {
   elements.shadowEnabled?.addEventListener("change", updateShadowControls);
   elements.shadowStrength?.addEventListener("input", updateShadowRangeValues);
   elements.shadowBlur?.addEventListener("input", updateShadowRangeValues);
+  elements.advanced?.addEventListener("toggle", updatePreview);
 
   document.addEventListener(
     "pointerdown",
@@ -864,6 +881,46 @@ function getShadowValueFromEditor() {
   });
 }
 
+function getLayoutValueFromEditor() {
+  return normalizeThemeLayout({
+    padding: Object.fromEntries(Object.entries(elements.padding).map(
+      ([side, input]) => [side, Number(input.value)]
+    )),
+    bibleReferenceHeight: Number(elements.bibleReferenceHeight.value),
+  });
+}
+
+function getBibleReferenceValueFromEditor() {
+  return {
+    font: elements.bibleReferenceFont.value || null,
+    verseNumberPosition: elements.bibleReferenceVerseNumber.checked ? "reference" : "verse",
+  };
+}
+
+function updateLayoutControls() {
+  const layout = getLayoutValueFromEditor();
+  const oppositeSides = { top: "bottom", bottom: "top", left: "right", right: "left" };
+  for (const [side, input] of Object.entries(elements.padding)) {
+    input.max = String(95 - layout.padding[oppositeSides[side]]);
+    document.getElementById(`theme-padding-${side}-value`).textContent =
+      `${layout.padding[side].toLocaleString("ar-EG")}٪`;
+  }
+  document.getElementById("theme-bible-reference-height-value").textContent =
+    `${layout.bibleReferenceHeight.toLocaleString("ar-EG")}٪`;
+  document.getElementById("theme-bible-body-height-value").textContent =
+    `${(100 - layout.bibleReferenceHeight).toLocaleString("ar-EG")}٪`;
+}
+
+function setLayoutValues(value) {
+  const layout = normalizeThemeLayout(value);
+  for (const [side, input] of Object.entries(elements.padding)) {
+    input.max = "95";
+    input.value = String(layout.padding[side]);
+  }
+  elements.bibleReferenceHeight.value = String(layout.bibleReferenceHeight);
+  updateLayoutControls();
+}
+
 async function prepareEditor(options = {}) {
   const requestedThemeId =
     typeof options.themeId === "string" ? options.themeId : null;
@@ -889,6 +946,7 @@ async function prepareEditor(options = {}) {
   editorBusy = false;
 
   elements.form?.reset();
+  elements.advanced.open = false;
   elements.name.value = theme.name;
   elements.name.removeAttribute("aria-invalid");
   setColorValues(
@@ -900,8 +958,11 @@ async function prepareEditor(options = {}) {
   setColorValues(elements.accentColor, elements.accentHex, theme.accentColor);
   setRadioValue("backgroundType", theme.background.type);
   setShadowValues(theme.shadow);
+  setLayoutValues(theme.layout);
   elements.songFont.value = theme.fonts.song;
   elements.bibleFont.value = theme.fonts.bible;
+  elements.bibleReferenceFont.value = theme.bibleReference.font || "";
+  elements.bibleReferenceVerseNumber.checked = theme.bibleReference.verseNumberPosition === "reference";
   setAlignmentValue("song", "vertical", theme.alignment.song.vertical);
   setAlignmentValue(
     "bible",
@@ -949,6 +1010,8 @@ function getDraftSnapshot() {
     textHex: elements.textHex?.value || "",
     accentHex: elements.accentHex?.value || "",
     shadow: getShadowValueFromEditor(),
+    layout: getLayoutValueFromEditor(),
+    bibleReference: getBibleReferenceValueFromEditor(),
     songFont: elements.songFont?.value || "",
     bibleFont: elements.bibleFont?.value || "",
     songVerticalAlignment: elements.songVerticalAlignment?.value || "",
@@ -982,6 +1045,11 @@ function updatePreviewAndDirtyState() {
 
 function updatePreview() {
   if (!elements.previewStage) return;
+  updateLayoutControls();
+  for (const [property, value] of Object.entries(getThemeLayoutVariables(getLayoutValueFromEditor()))) {
+    elements.previewStage.style.setProperty(property, value);
+  }
+  elements.previewStage.dataset.layoutGuides = String(elements.advanced.open);
   const backgroundType = getRadioValue("backgroundType", "color");
   const backgroundColor =
     getHexInputValue(elements.backgroundHex) ||
@@ -1028,6 +1096,15 @@ function updatePreview() {
   )
     ? elements.bibleFont.value
     : NEW_THEME_DEFAULTS.fonts.bible;
+  const reference = getBibleReferenceValueFromEditor();
+  const referenceFont = reference.font || elements.previewStage.dataset.bibleFont;
+  elements.previewStage.style.setProperty("--bible-reference-font", `"${referenceFont}"`);
+  elements.previewStage.dataset.bibleVerseNumberPosition = reference.verseNumberPosition;
+  updateBibleReference(
+    elements.previewStage.querySelector('[data-preview-type="bible"] .theme-preview-reference'),
+    "٨",
+    reference.verseNumberPosition === "reference"
+  );
   elements.previewStage.dataset.songVertical =
     elements.songVerticalAlignment?.value ||
     NEW_THEME_DEFAULTS.alignment.song.vertical;
@@ -1037,10 +1114,50 @@ function updatePreview() {
   elements.previewStage.dataset.bibleVertical =
     elements.bibleVerticalAlignment?.value ||
     NEW_THEME_DEFAULTS.alignment.bible.vertical;
+  window.requestAnimationFrame(fitPreviewText);
 
   elements.backgroundColorPanel.hidden = backgroundType !== "color";
   elements.imagePanel.hidden = backgroundType !== "image";
   updateImageSummary(imageUrl);
+}
+
+function fitPreviewText() {
+  for (const card of elements.previewStage.querySelectorAll(".theme-preview-card")) {
+    const area = card.querySelector(".theme-preview-content");
+    if (!area.clientHeight || !area.clientWidth) continue;
+    const isBible = card.dataset.previewType === "bible";
+    const text = card.querySelector(".theme-preview-text");
+    const block = card.querySelector(isBible ? ".theme-preview-verse-block" : ".theme-preview-copy");
+    text.style.removeProperty("font-size");
+    block.style.removeProperty("font-size");
+    const maximum = parseFloat(getComputedStyle(text).fontSize);
+    text.style.fontSize = "inherit";
+    const height = isBible
+      ? area.clientHeight * (100 - getLayoutValueFromEditor().bibleReferenceHeight) / 100
+      : area.clientHeight;
+    let minimum = 1;
+    let upper = maximum;
+    block.style.fontSize = `${maximum}px`;
+    if (block.scrollHeight > height + 1 || block.scrollWidth > area.clientWidth + 1) {
+      while (upper - minimum > 0.25) {
+        const middle = (minimum + upper) / 2;
+        block.style.fontSize = `${middle}px`;
+        if (block.scrollHeight <= height + 1 && block.scrollWidth <= area.clientWidth + 1) minimum = middle;
+        else upper = middle;
+      }
+      block.style.fontSize = `${minimum}px`;
+    }
+    if (isBible) {
+      const reference = card.querySelector(".theme-preview-reference");
+      reference.style.removeProperty("font-size");
+      let size = parseFloat(getComputedStyle(reference).fontSize);
+      while (size > 1 && (reference.scrollHeight > reference.clientHeight + 1 ||
+        reference.scrollWidth > reference.clientWidth + 1)) {
+        size -= 0.5;
+        reference.style.fontSize = `${Math.max(1, size)}px`;
+      }
+    }
+  }
 }
 
 function updateImageSummary(imageUrl) {
@@ -1169,6 +1286,7 @@ function validateDraft() {
     ([color]) => !color
   )?.[1];
   if (firstInvalidColorInput) {
+    if (elements.advanced.contains(firstInvalidColorInput)) elements.advanced.open = true;
     firstInvalidColorInput.focus();
     return { error: "تأكد أن كل رمز لون يحتوي على ٣ أو ٦ خانات صحيحة." };
   }
@@ -1187,6 +1305,8 @@ function validateDraft() {
       },
       textColor,
       accentColor,
+      layout: getLayoutValueFromEditor(),
+      bibleReference: getBibleReferenceValueFromEditor(),
       shadow: {
         ...shadow,
         color: shadowColor || shadow.color,
@@ -1217,11 +1337,15 @@ function setEditorBusy(isBusy) {
   elements.chooseImage.disabled = isBusy;
   elements.songFont.disabled = isBusy;
   elements.bibleFont.disabled = isBusy;
+  elements.bibleReferenceFont.disabled = isBusy;
+  elements.bibleReferenceVerseNumber.disabled = isBusy;
   elements.shadowEnabled.disabled = isBusy;
   elements.shadowColor.disabled = isBusy;
   elements.shadowHex.disabled = isBusy;
   elements.shadowStrength.disabled = isBusy;
   elements.shadowBlur.disabled = isBusy;
+  Object.values(elements.padding).forEach((input) => { input.disabled = isBusy; });
+  elements.bibleReferenceHeight.disabled = isBusy;
   elements.form
     .querySelectorAll('input[name="shadowDirection"]')
     .forEach((input) => {
@@ -1402,7 +1526,15 @@ export function initializeThemeManager({ themeSelect } = {}) {
   cacheElements(themeSelect);
   if (!elements.form || !elements.managementPage) return null;
 
+  // Keep the override list in sync with all fonts offered in the main editor.
+  for (const option of elements.bibleFont.options) {
+    elements.bibleReferenceFont.appendChild(option.cloneNode(true));
+  }
   bindEvents();
+  new ResizeObserver(() => window.requestAnimationFrame(fitPreviewText))
+    .observe(elements.previewStage);
+  document.fonts.ready.then(fitPreviewText);
+  document.fonts.addEventListener("loadingdone", fitPreviewText);
   initialized = true;
 
   window.themeManager = {

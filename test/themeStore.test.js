@@ -99,6 +99,71 @@ test("normalizes supported hex colors", () => {
   assert.equal(normalizeHexColor(null), null);
 });
 
+test("persists Swissra Condensed for songs and Bible verses", () => {
+  const { root, store } = createFixture();
+  const fonts = { song: "swissra-condensed", bible: "swissra-condensed" };
+  const saved = store.saveTheme(themeInput({ fonts }));
+
+  assert.deepEqual(createThemeStore(root).getTheme(saved.id).fonts, fonts);
+});
+
+test("persists Bible reference font and verse placement, with inheriting defaults for older themes", () => {
+  const { root, store } = createFixture();
+  const defaults = { font: null, verseNumberPosition: "verse" };
+  const created = store.saveTheme(themeInput());
+  assert.deepEqual(created.bibleReference, defaults);
+  const bibleReference = { font: "swissra-condensed", verseNumberPosition: "reference" };
+  store.saveTheme(themeInput({ id: created.id, bibleReference }));
+  assert.deepEqual(createThemeStore(root).getTheme(created.id).bibleReference, bibleReference);
+  store.saveTheme(themeInput({ id: created.id, bibleReference: defaults }));
+  assert.deepEqual(store.getTheme(created.id).bibleReference, defaults);
+
+  const document = JSON.parse(fs.readFileSync(store.paths.themesFilePath, "utf8"));
+  delete document.themes[0].bibleReference;
+  fs.writeFileSync(store.paths.themesFilePath, JSON.stringify(document));
+  assert.deepEqual(store.getTheme(created.id).bibleReference, defaults);
+});
+
+test("rejects unsupported Bible reference font and verse placement", () => {
+  const { store } = createFixture();
+  for (const bibleReference of [
+    null,
+    { font: "missing-font", verseNumberPosition: "reference" },
+    { font: "MyCalibri", verseNumberPosition: "missing-placement" },
+  ]) {
+    assert.throws(() => store.saveTheme(themeInput({ bibleReference })), /إعدادات شاهد/);
+  }
+});
+
+test("persists independent slide padding and Bible height split across edits and reloads", () => {
+  const { root, store } = createFixture();
+  const layout = { padding: { top: 8, right: 12, bottom: 14, left: 3 }, bibleReferenceHeight: 5 };
+  const created = store.saveTheme(themeInput({ layout }));
+  assert.deepEqual(created.layout, layout);
+  assert.deepEqual(createThemeStore(root).getTheme(created.id).layout, layout);
+  const editedLayout = { padding: { top: 0, right: 0, bottom: 0, left: 0 }, bibleReferenceHeight: 95 };
+  const edited = store.saveTheme(themeInput({ id: created.id, layout: editedLayout }));
+  assert.deepEqual(edited.layout, editedLayout);
+  assert.deepEqual(store.listThemes()[0].layout, editedLayout);
+});
+
+test("defaults legacy layout and rejects percentages that consume the content area", () => {
+  const { store } = createFixture();
+  assert.deepEqual(store.saveTheme(themeInput()).layout, {
+    padding: { top: 5, right: 6, bottom: 5, left: 6 }, bibleReferenceHeight: 13,
+  });
+  for (const layout of [
+    { padding: { top: -1, right: 6, bottom: 5, left: 6 }, bibleReferenceHeight: 20 },
+    { padding: { top: 50, right: 6, bottom: 50, left: 6 }, bibleReferenceHeight: 20 },
+    { padding: { top: 5, right: 50, bottom: 5, left: 50 }, bibleReferenceHeight: 20 },
+    { padding: { top: 5, right: 6, bottom: 5, left: 6 }, bibleReferenceHeight: 4 },
+    { padding: { top: 5, right: 6, bottom: 5, left: 6 }, bibleReferenceHeight: 96 },
+    { padding: { top: 5, right: 6, bottom: NaN, left: 6 }, bibleReferenceHeight: 20 },
+  ]) {
+    assert.throws(() => store.saveTheme(themeInput({ name: "Invalid layout", layout })), /نسب/);
+  }
+});
+
 test("reads PNG, JPEG, and WebP dimensions without decoding image pixels", (t) => {
   const { root } = createFixture(t);
 

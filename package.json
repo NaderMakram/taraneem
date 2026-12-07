@@ -13,6 +13,7 @@
     "test": "npm run test:unit && npm run test:release",
     "test:unit": "node --test test/themeStore.test.js test/manualUpdate.test.js test/bibleSearchUtils.test.mjs test/displayLayout.test.mjs test/packageGuard.test.js",
     "test:displays": "electron test/displayLayout.smoke.cjs",
+    "test:themes": "electron test/themeLayout.smoke.cjs",
     "test:release": "node scripts/test-release-config.js",
     "package": "electron-forge package",
     "make": "electron-forge make",

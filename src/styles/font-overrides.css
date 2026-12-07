@@ -38,7 +38,19 @@ body[data-bible-font="MyTimesNewRoman"] .bible-container * {
 body[data-bible-font="MyTimesNewRoman"] .bible-body div {
   font-size: 7.3vw;
 }
+body[data-bible-font="swissra-condensed"] .bible-container * {
+  font-family: swissra-condensed !important;
+}
+body[data-bible-font="swissra-condensed"] .bible-body div {
+  font-size: 6vw;
+}
 /* Song Fonts */
+body[data-song-font="swissra-condensed"] .song-body {
+  font-size: 85%;
+}
+body[data-song-font="swissra-condensed"] .song-container * {
+  font-family: swissra-condensed !important;
+}
 body[data-song-font="ibm-plex"] .song-container {
   font-family: ibm-plex !important;
 }

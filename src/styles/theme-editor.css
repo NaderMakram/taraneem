@@ -1,4 +1,9 @@
 @font-face {
+  font-family: swissra-condensed;
+  src: url(../fonts/swissra-condensed.otf);
+}
+
+@font-face {
   font-family: ibm-plex;
   src: url(../fonts/IBMPlexSansArabic-SemiBold.ttf);
 }
@@ -486,7 +491,7 @@
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  padding: 28px;
+  padding: 0;
   color: var(--preview-text-color, #f5f5f5);
   background-color: var(--preview-background-color, #15171d);
   background-image: var(--preview-background-image, none);
@@ -520,6 +525,39 @@
   z-index: 1;
   font-family: MyCalibri, sans-serif;
   text-shadow: var(--preview-text-shadow, none);
+}
+
+.theme-preview-content {
+  position: absolute;
+  inset: var(--slide-padding-top, 5%) var(--slide-padding-right, 6%)
+    var(--slide-padding-bottom, 5%) var(--slide-padding-left, 6%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.theme-preview-stage[data-layout-guides="true"] .theme-preview-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  outline: 1px solid rgba(255, 83, 83, 0.85);
+  box-shadow: 0 0 0 100vmax rgba(255, 50, 50, 0.18);
+  pointer-events: none;
+}
+
+.theme-preview-stage[data-layout-guides="true"]
+  .theme-preview-card[data-preview-type="bible"] .theme-preview-content::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: var(--bible-reference-height, 13%);
+  right: 0;
+  left: 0;
+  border-top: 1px dashed rgba(255, 100, 100, 0.95);
+  pointer-events: none;
 }
 
 .theme-preview-text {
@@ -558,21 +596,40 @@
 }
 
 .theme-preview-card[data-preview-type="bible"] .theme-preview-copy {
-  position: static;
+  display: grid;
+  grid-template-rows: var(--bible-reference-height, 13%) minmax(0, 1fr);
   width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .theme-preview-card[data-preview-type="bible"] .theme-preview-verse-block {
   position: relative;
   width: fit-content;
   max-width: 100%;
+  min-height: 0;
+  align-self: center;
+}
+
+.theme-preview-verse-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.theme-preview-card[data-preview-type="bible"] .theme-preview-text {
+  line-height: 1.5;
 }
 
 .theme-preview-card[data-preview-type="bible"] .theme-preview-reference {
-  position: absolute;
-  top: 16px;
-  right: 28px;
-  left: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
   margin: 0;
   text-align: center;
 }
@@ -625,15 +682,13 @@
 }
 
 .theme-preview-stage[data-song-vertical="top"]
-  .theme-preview-card[data-preview-type="song"] {
+  .theme-preview-card[data-preview-type="song"] .theme-preview-content {
   align-items: flex-start;
-  padding-top: 34px;
 }
 
 .theme-preview-stage[data-bible-vertical="top"]
-  .theme-preview-card[data-preview-type="bible"] {
-  align-items: flex-start;
-  padding-top: 40px;
+  .theme-preview-card[data-preview-type="bible"] .theme-preview-verse-area {
+  justify-content: flex-start;
 }
 
 .theme-preview-stage[data-song-font="ibm-plex"]
@@ -664,6 +719,13 @@
   font-family: adobe-arabic, serif;
 }
 
+.theme-preview-stage[data-song-font="swissra-condensed"]
+  .theme-preview-card[data-preview-type="song"] .theme-preview-copy,
+.theme-preview-stage[data-bible-font="swissra-condensed"]
+  .theme-preview-card[data-preview-type="bible"] .theme-preview-copy {
+  font-family: swissra-condensed, sans-serif;
+}
+
 .theme-preview-stage[data-song-font="MyTimesNewRoman"]
   .theme-preview-card[data-preview-type="song"] .theme-preview-copy,
 .theme-preview-stage[data-bible-font="MyTimesNewRoman"]
@@ -689,6 +751,16 @@
 .theme-preview-stage[data-bible-font="adobe-arabic"]
   .theme-preview-card[data-preview-type="bible"] .theme-preview-text {
   font-size: 1.85rem;
+}
+
+.theme-preview-stage[data-bible-font="swissra-condensed"]
+  .theme-preview-card[data-preview-type="bible"] .theme-preview-text {
+  font-size: 1.17rem;
+}
+
+.theme-preview-stage[data-song-font="swissra-condensed"]
+  .theme-preview-card[data-preview-type="song"] .theme-preview-text {
+  font-size: clamp(1.075rem, 1.76vw, 1.388rem);
 }
 
 .theme-preview-stage[data-bible-font="MyCalibri"]
@@ -723,6 +795,57 @@
 
 .theme-editor-intro {
   margin-bottom: 24px;
+}
+
+.theme-advanced-options {
+  margin-bottom: 24px;
+  border: 1px solid var(--theme-ui-border);
+  border-radius: 12px;
+}
+
+.theme-advanced-options > summary {
+  padding: 14px 16px;
+  color: var(--theme-ui-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-advanced-options > summary:focus-visible {
+  outline: 2px solid var(--theme-ui-primary);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.theme-advanced-content {
+  padding: 8px 16px 0;
+}
+
+.theme-advanced-content > .theme-control-group + .theme-control-group {
+  padding-top: 20px;
+  border-top: 1px solid var(--theme-ui-border);
+}
+
+.theme-padding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.theme-split-remainder {
+  display: flex;
+  justify-content: space-between;
+  color: var(--theme-ui-muted);
+  font-size: 0.85rem;
+}
+
+.theme-reference-number-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .theme-field,
@@ -1407,7 +1530,7 @@
 
   .theme-preview-card {
     min-height: 0;
-    padding: 20px;
+    padding: 0;
   }
 
   .theme-editor-controls {
