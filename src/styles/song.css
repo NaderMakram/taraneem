@@ -321,7 +321,7 @@ body[data-custom-theme="true"] .bible-body {
 
 body[data-custom-theme="true"] .bible-body .verseNumber {
   font-size: 0.48em;
-  transform: translate(0.5em, -0.08em);
+  transform: translateY(-0.08em);
 }
 
 body[data-custom-theme="true"] .bible-body > div div {

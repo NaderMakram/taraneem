@@ -135,18 +135,19 @@ app.whenReady().then(async () => {
 
     const bible = `<div class="container bible-container"><div class="head bible-head"><div class="song-title">أفسس ٢</div></div><div class="body bible-body"><span class="verseNumber">٨</span><div><span class="first-word-wrapper"><span class="verse-number-center">٨</span>لأنَّكُمْ</span> بالنِّعمَةِ مُخَلَّصونَ، بالإيمانِ، وذلكَ ليس مِنكُمْ. هو عَطيَّةُ اللهِ.</div></div></div>`;
     const slideState = () => slide.webContents.executeJavaScript(`(() => {
-      const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+      const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, width: r.width, height: r.height }; };
       const body = document.querySelector('.bible-body');
       const text = body.querySelector(':scope > div');
       return { width: innerWidth, height: innerHeight, content: rect('#content'), reference: rect('.bible-head'),
         body: rect('.bible-body'), text: rect('.bible-body > div'), fits: text.scrollHeight <= body.clientHeight + 1,
+        verseNumber: rect('.bible-body .verseNumber'), centeredVerseNumber: rect('.bible-body .verse-number-center'),
         childFont: getComputedStyle(text.firstElementChild).fontSize,
         parentFont: getComputedStyle(text).fontSize };
     })()`);
-    for (const [width, height] of [[1000, 700], [600, 900], [1600, 500]]) {
+    for (const [width, height, number] of [[1000, 700, "٨"], [600, 900, "٢٠"], [1600, 500, "١٠١"]]) {
       slide.setContentSize(width, height);
       slide.webContents.send("set-theme", theme);
-      slide.webContents.send("update-song-window", bible, true);
+      slide.webContents.send("update-song-window", bible.replaceAll("٨", number), true);
       await slide.webContents.executeJavaScript(`(async () => { await document.fonts.ready; await ${frame}; })()`);
       const rendered = await slideState();
       near(rendered.content.x, width * 0.08, "Slide left padding");
@@ -156,6 +157,9 @@ app.whenReady().then(async () => {
       near(rendered.reference.height, rendered.content.height * 0.25, "Slide reference split");
       near(rendered.body.height, rendered.content.height * 0.75, "Slide verse split");
       near(rendered.text.y, rendered.body.y, "Top alignment within verse region");
+      assert.ok(rendered.verseNumber.width > 0);
+      assert.ok(rendered.verseNumber.right <= Math.min(rendered.body.right, rendered.content.right),
+        `Right-aligned verse number ${number} fits inside the slide`);
       assert.equal(rendered.fits, true);
       assert.equal(rendered.childFont, rendered.parentFont);
     }
@@ -165,6 +169,8 @@ app.whenReady().then(async () => {
     const centered = await slideState();
     near(centered.text.y + centered.text.height / 2, centered.body.y + centered.body.height / 2, "Center alignment within verse region");
     near(centered.body.height, centered.content.height * 0.40, "Updated verse region");
+    assert.equal(centered.verseNumber.width, 0);
+    assert.ok(centered.centeredVerseNumber.width > 0);
     await slide.webContents.executeJavaScript(`new Promise(resolve => setTimeout(resolve, 180))`);
     assert.equal(await slide.webContents.executeJavaScript(`getComputedStyle(document.getElementById('content')).opacity`), "1");
     fs.writeFileSync(path.join(output, "slide.png"), (await slide.webContents.capturePage()).toPNG());
