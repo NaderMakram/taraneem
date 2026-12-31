@@ -29,7 +29,6 @@ const FONT_IDS = new Set([
   "din-next",
   "adobe-arabic",
   "swissra-condensed",
-  "guesswhat-regular",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);

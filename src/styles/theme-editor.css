@@ -726,13 +726,6 @@
   font-family: swissra-condensed, sans-serif;
 }
 
-.theme-preview-stage[data-song-font="guesswhat-regular"]
-  .theme-preview-card[data-preview-type="song"] .theme-preview-copy,
-.theme-preview-stage[data-bible-font="guesswhat-regular"]
-  .theme-preview-card[data-preview-type="bible"] .theme-preview-copy {
-  font-family: guesswhat-regular, serif;
-}
-
 .theme-preview-stage[data-song-font="MyTimesNewRoman"]
   .theme-preview-card[data-preview-type="song"] .theme-preview-copy,
 .theme-preview-stage[data-bible-font="MyTimesNewRoman"]
@@ -777,8 +770,6 @@
 }
 
 .theme-preview-stage[data-bible-font="MyTimesNewRoman"]
-  .theme-preview-card[data-preview-type="bible"] .theme-preview-text,
-.theme-preview-stage[data-bible-font="guesswhat-regular"]
   .theme-preview-card[data-preview-type="bible"] .theme-preview-text {
   font-size: 1.42rem;
 }
