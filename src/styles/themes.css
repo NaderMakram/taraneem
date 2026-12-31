@@ -4,6 +4,12 @@
 }
 
 @font-face {
+  font-family: nassim-arabic-pro-trial-bold;
+  src: url(../fonts/Nassim_Arabic_Pro_TRIAL_Bold.otf) format("opentype");
+  font-weight: 700;
+}
+
+@font-face {
   font-family: ibm-plex;
   src: url(../fonts/IBMPlexSansArabic-SemiBold.ttf);
 }
