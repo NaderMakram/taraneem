@@ -87,7 +87,7 @@ const VALID_FONTS = new Set([
   "din-next",
   "adobe-arabic",
   "swissra-condensed",
-  "nassim-arabic-pro-trial-bold",
+  "guesswhat-regular",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);

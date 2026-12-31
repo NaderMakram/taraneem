@@ -4,12 +4,6 @@
 }
 
 @font-face {
-  font-family: nassim-arabic-pro-trial-bold;
-  src: url(../fonts/Nassim_Arabic_Pro_TRIAL_Bold.otf) format("opentype");
-  font-weight: 700;
-}
-
-@font-face {
   font-family: ibm-plex;
   src: url(../fonts/IBMPlexSansArabic-SemiBold.ttf);
 }
@@ -732,11 +726,11 @@
   font-family: swissra-condensed, sans-serif;
 }
 
-.theme-preview-stage[data-song-font="nassim-arabic-pro-trial-bold"]
+.theme-preview-stage[data-song-font="guesswhat-regular"]
   .theme-preview-card[data-preview-type="song"] .theme-preview-copy,
-.theme-preview-stage[data-bible-font="nassim-arabic-pro-trial-bold"]
+.theme-preview-stage[data-bible-font="guesswhat-regular"]
   .theme-preview-card[data-preview-type="bible"] .theme-preview-copy {
-  font-family: nassim-arabic-pro-trial-bold, serif;
+  font-family: guesswhat-regular, serif;
 }
 
 .theme-preview-stage[data-song-font="MyTimesNewRoman"]
@@ -771,11 +765,6 @@
   font-size: 1.17rem;
 }
 
-.theme-preview-stage[data-bible-font="nassim-arabic-pro-trial-bold"]
-  .theme-preview-card[data-preview-type="bible"] .theme-preview-text {
-  font-size: 1.42rem;
-}
-
 .theme-preview-stage[data-song-font="swissra-condensed"]
   .theme-preview-card[data-preview-type="song"] .theme-preview-text {
   font-size: clamp(1.075rem, 1.76vw, 1.388rem);
@@ -788,6 +777,8 @@
 }
 
 .theme-preview-stage[data-bible-font="MyTimesNewRoman"]
+  .theme-preview-card[data-preview-type="bible"] .theme-preview-text,
+.theme-preview-stage[data-bible-font="guesswhat-regular"]
   .theme-preview-card[data-preview-type="bible"] .theme-preview-text {
   font-size: 1.42rem;
 }

@@ -5,6 +5,18 @@
   src: url(../fonts/calibri-bold.ttf);
 }
 
+@font-face {
+  font-family: guesswhat-regular;
+  src: url(../fonts/Guesswhat_Typeface_Regular.otf) format("opentype");
+}
+
+/* Guesswhat includes Arabic-Indic digits. Use IBM Plex for Western and Persian digits. */
+@font-face {
+  font-family: guesswhat-regular;
+  src: url(../fonts/IBMPlexSansArabic-SemiBold.ttf) format("truetype");
+  unicode-range: U+0030-0039, U+06F0-06F9;
+}
+
 :root {
   /* --primary: #ff7e67; */
   /* --primary: #67ff6a; */

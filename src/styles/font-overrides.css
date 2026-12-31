@@ -44,10 +44,10 @@ body[data-bible-font="swissra-condensed"] .bible-container * {
 body[data-bible-font="swissra-condensed"] .bible-body div {
   font-size: 6vw;
 }
-body[data-bible-font="nassim-arabic-pro-trial-bold"] .bible-container * {
-  font-family: nassim-arabic-pro-trial-bold !important;
+body[data-bible-font="guesswhat-regular"] .bible-container * {
+  font-family: guesswhat-regular, serif !important;
 }
-body[data-bible-font="nassim-arabic-pro-trial-bold"] .bible-body div {
+body[data-bible-font="guesswhat-regular"] .bible-body div {
   font-size: 7.3vw;
 }
 /* Song Fonts */
@@ -57,8 +57,8 @@ body[data-song-font="swissra-condensed"] .song-body {
 body[data-song-font="swissra-condensed"] .song-container * {
   font-family: swissra-condensed !important;
 }
-body[data-song-font="nassim-arabic-pro-trial-bold"] .song-container * {
-  font-family: nassim-arabic-pro-trial-bold !important;
+body[data-song-font="guesswhat-regular"] .song-container * {
+  font-family: guesswhat-regular, serif !important;
 }
 body[data-song-font="ibm-plex"] .song-container {
   font-family: ibm-plex !important;

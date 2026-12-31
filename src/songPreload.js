@@ -63,7 +63,7 @@ const FONT_IDS = new Set([
   "din-next",
   "adobe-arabic",
   "swissra-condensed",
-  "nassim-arabic-pro-trial-bold",
+  "guesswhat-regular",
   "MyCalibri",
   "MyTimesNewRoman",
 ]);
@@ -363,7 +363,7 @@ const BIBLE_FONT_SIZES = {
   "din-next": 6,
   "adobe-arabic": 9.5,
   "swissra-condensed": 6,
-  "nassim-arabic-pro-trial-bold": 7.3,
+  "guesswhat-regular": 7.3,
   "MyCalibri": 7.3,
   "MyTimesNewRoman": 7.3,
 };
